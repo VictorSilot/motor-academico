@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Motor Académico — Planificador de Semestre</title>
+<style>
+  :root{
+    --green:#0b3d2e; --green2:#146b4d; --gold:#c9a227; --gold-soft:#f5ecd0;
+    --bg:#f4f6f3; --card:#ffffff; --text:#1d2b25; --muted:#5c6b63;
+    --red:#b3261e; --red-bg:#fdecea; --amber:#8a6d00; --amber-bg:#fff4cc;
+    --line:#e2e7e3; --radius:14px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text)}
+  header{background:linear-gradient(135deg,var(--green),var(--green2));color:#fff;padding:28px 20px 22px}
+  header h1{margin:0;font-size:26px;letter-spacing:.2px}
+  header p{margin:6px 0 0;opacity:.92;font-size:15px}
+  header .today{margin-top:10px;display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);padding:5px 12px;border-radius:999px;font-size:14px}
+  main{max-width:920px;margin:0 auto;padding:20px 16px 60px}
+  section{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-top:16px}
+  h2{margin:0 0 4px;font-size:19px;color:var(--green)}
+  .sub{color:var(--muted);font-size:14px;margin:0 0 14px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+  label{font-size:13px;color:var(--muted);display:block;margin-bottom:4px}
+  input,select{width:100%;padding:9px 10px;border:1px solid #cbd5cf;border-radius:9px;font-size:15px;background:#fff;color:var(--text)}
+  input:focus,select:focus{outline:2px solid var(--gold);border-color:var(--gold)}
+  button{cursor:pointer;border:0;border-radius:9px;padding:10px 16px;font-size:15px}
+  .btn-primary{background:var(--green);color:#fff}
+  .btn-primary:hover{background:var(--green2)}
+  .btn-gold{background:var(--gold);color:#222}
+  .btn-ghost{background:#eef2ee;color:var(--green)}
+  .btn-danger{background:var(--red-bg);color:var(--red);padding:6px 10px;font-size:13px}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+  .stat{background:var(--gold-soft);border:1px solid #e8dcb0;border-radius:12px;padding:12px}
+  .stat b{display:block;font-size:22px;color:var(--green)}
+  .stat span{font-size:13px;color:var(--muted)}
+  .warn{background:var(--red-bg);color:var(--red);border:1px solid #f5c6c2;border-radius:10px;padding:10px 12px;font-size:14px;margin-top:10px}
+  .ok-note{background:#e9f5ee;color:#146b4d;border:1px solid #bfe3cd;border-radius:10px;padding:10px 12px;font-size:14px;margin-top:10px}
+  .subject{border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:10px}
+  .subject.done{opacity:.6}
+  .subject.done .s-name{text-decoration:line-through}
+  .s-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
+  .s-rank{background:var(--green);color:#fff;font-weight:700;border-radius:999px;min-width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;padding:0 8px;margin-right:8px}
+  .s-name{font-size:17px;font-weight:700}
+  .s-meta{color:var(--muted);font-size:14px;margin-top:4px}
+  .badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:600;margin-top:8px}
+  .badge-green{background:#e9f5ee;color:#146b4d}
+  .badge-amber{background:var(--amber-bg);color:var(--amber)}
+  .badge-red{background:var(--red-bg);color:var(--red)}
+  .s-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:12px}
+  .s-actions{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
+  .timeline{list-style:none;margin:0;padding:0}
+  .timeline li{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .timeline li:last-child{border-bottom:0}
+  .t-date{min-width:96px;font-weight:700;color:var(--green);font-size:14px}
+  .t-what{font-size:15px}
+  .t-what small{display:block;color:var(--muted);font-size:13px}
+  .t-soon{color:var(--red);font-weight:700;font-size:13px}
+  form.add{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:10px;align-items:end}
+  @media (max-width:640px){form.add{grid-template-columns:1fr 1fr}}
+  footer{color:var(--muted);font-size:13px;text-align:center;margin-top:24px}
+  .hint{font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <h1>⚙️ Motor Académico</h1>
+  <p id="courseLine">Ciências Contábeis · Unifatecie</p>
+  <span class="today" id="todayLine">Hoy: —</span>
+</header>
+
+<main>
+  <section>
+    <h2>Configuración del semestre</h2>
+    <p class="sub">Los cálculos siempre parten de la fecha de hoy. Cambia un dato y todo se recalcula solo.</p>
+    <div class="grid">
+      <div><label>Curso</label><input id="cfgCourse" value="Ciências Contábeis"></div>
+      <div><label>Institución</label><input id="cfgInstitution" value="Unifatecie"></div>
+      <div><label>Inicio del semestre</label><input id="cfgStart" type="date" value="2026-12-01"></div>
+      <div><label>Fin del semestre</label><input id="cfgEnd" type="date" value="2027-04-02"></div>
+      <div><label>Horas de estudio por día</label><input id="cfgHours" type="number" min="0.5" step="0.5" value="2"></div>
+    </div>
+    <p class="hint" style="margin-top:10px">💾 Todo se guarda automáticamente en este navegador.</p>
+  </section>
+
+  <section>
+    <h2>Resumen</h2>
+    <div class="stats">
+      <div class="stat"><b id="stPending">—</b><span>materias pendientes</span></div>
+      <div class="stat"><b id="stDays">—</b><span>días restantes del semestre</span></div>
+      <div class="stat"><b id="stHours">—</b><span>horas estimadas pendientes</span></div>
+      <div class="stat"><b id="stPerDay">—</b><span>h/día recomendadas (total)</span></div>
+    </div>
+    <div id="summaryNote"></div>
+  </section>
+
+  <section>
+    <h2>Prioridad por fecha límite</h2>
+    <p class="sub">La más próxima primero. Horas/día recomendadas = horas estimadas ÷ días restantes.</p>
+    <div id="subjectList"></div>
+    <h3 style="margin-top:18px;font-size:16px;color:var(--green)">Añadir materia / entrega</h3>
+    <form class="add" id="addSubjectForm">
+      <div><label>Nombre</label><input id="nsName" placeholder="Ej.: Entrega da APA" required></div>
+      <div><label>Fecha límite</label><input id="nsDeadline" type="date" required></div>
+      <div><label>Horas estimadas</label><input id="nsHours" type="number" min="1" step="1" value="8" required></div>
+      <button class="btn-primary" type="submit">Añadir</button>
+    </form>
+    <p class="hint">Las horas estimadas son un punto de partida: ajústalas según tu criterio en cada materia.</p>
+  </section>
+
+  <section>
+    <h2>Eventos y entregas</h2>
+    <p class="sub">Todo lo que viene, en orden de fecha.</p>
+    <ul class="timeline" id="timeline"></ul>
+    <h3 style="margin-top:18px;font-size:16px;color:var(--green)">Añadir evento</h3>
+    <form class="add" id="addEventForm">
+      <div><label>Nombre del evento</label><input id="neName" placeholder="Ej.: Mão na Massa" required></div>
+      <div><label>Fecha</label><input id="neDate" type="date" required></div>
+      <div></div>
+      <button class="btn-primary" type="submit">Añadir</button>
+    </form>
+  </section>
+
+  <footer>
+    Motor Académico · Hecho para Víctor Manuel Casado Silot<br>
+    <button class="btn-ghost" id="resetBtn" style="margin-top:10px">Restablecer datos iniciales</button>
+  </footer>
+</main>
+
+<script>
+const KEY = 'motorAcademicoV1';
+const MONTHS = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const DAYS = ['dom','lun','mar','mié','jue','vie','sáb'];
+
+function defaultState(){
+  return {
+    course:'Ciências Contábeis',
+    institution:'Unifatecie',
+    start:'2026-12-01',
+    end:'2027-04-02',
+    hoursPerDay:2,
+    subjects:[
+      {id:'s1', name:'Atividade de Estudo 01', deadline:'2027-03-08', estHours:8, done:false},
+      {id:'s2', name:'Atividade de Estudo 02', deadline:'2027-03-15', estHours:8, done:false},
+      {id:'s3', name:'Entrega da APA', deadline:'2027-03-17', estHours:20, done:false},
+      {id:'s4', name:'Prova de 1ª Oportunidade', deadline:'2027-03-29', estHours:12, done:false},
+      {id:'s5', name:'Prova Substitutiva', deadline:'2027-04-02', estHours:12, done:false}
+    ],
+    events:[
+      {id:'e1', name:'Tira do Papel', date:'2026-12-29'},
+      {id:'e2', name:'Mão na Massa', date:'2027-01-12'},
+      {id:'e3', name:'Tira do Papel', date:'2027-01-26'},
+      {id:'e4', name:'Mão na Massa', date:'2027-02-16'},
+      {id:'e5', name:'Tira do Papel', date:'2027-03-02'},
+      {id:'e6', name:'Mão na Massa', date:'2027-03-16'},
+      {id:'e7', name:'Tira do Papel', date:'2027-03-30'}
+    ]
+  };
+}
+
+let state;
+try{
+  const raw = localStorage.getItem(KEY);
+  state = raw ? JSON.parse(raw) : defaultState();
+}catch(e){ state = defaultState(); }
+
+function save(){ localStorage.setItem(KEY, JSON.stringify(state)); }
+function uid(p){ return p + Date.now().toString(36) + Math.floor(Math.random()*999); }
+function todayISO(){
+  const d = new Date(); d.setHours(0,0,0,0);
+  return d.toISOString().slice(0,10);
+}
+function parseDate(iso){
+  const [y,m,dd] = iso.split('-').map(Number);
+  return new Date(y, m-1, dd);
+}
+function daysLeft(iso){
+  const ms = parseDate(iso) - parseDate(todayISO());
+  return Math.round(ms / 86400000);
+}
+function fmt(iso){
+  const d = parseDate(iso);
+  return DAYS[d.getDay()] + ', ' + d.getDate() + ' de ' + MONTHS[d.getMonth()] + ' de ' + d.getFullYear();
+}
+function esc(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function render(){
+  const today = todayISO();
+  document.getElementById('todayLine').textContent = 'Hoy: ' + fmt(today);
+  document.getElementById('courseLine').textContent = state.course + ' · ' + state.institution;
+  document.getElementById('cfgCourse').value = state.course;
+  document.getElementById('cfgInstitution').value = state.institution;
+  document.getElementById('cfgStart').value = state.start;
+  document.getElementById('cfgEnd').value = state.end;
+  document.getElementById('cfgHours').value = state.hoursPerDay;
+
+  const pending = state.subjects.filter(s => !s.done);
+  const semLeft = daysLeft(state.end);
+  const totalHours = pending.reduce((a,s)=>a + (+s.estHours||0), 0);
+  const totalPerDay = pending.reduce((a,s)=>{
+    const d = Math.max(daysLeft(s.deadline), 1);
+    return a + ((+s.estHours||0) / d);
+  }, 0);
+  document.getElementById('stPending').textContent = pending.length + ' de ' + state.subjects.length;
+  document.getElementById('stDays').textContent = semLeft >= 0 ? semLeft : 0;
+  document.getElementById('stHours').textContent = totalHours + ' h';
+  document.getElementById('stPerDay').textContent = totalPerDay.toFixed(1) + ' h/día';
+
+  const note = document.getElementById('summaryNote');
+  if(totalPerDay > state.hoursPerDay){
+    note.innerHTML = '<div class="warn">⚠️ Con ' + state.hoursPerDay + ' h/día disponibles, la carga total recomendada (' + totalPerDay.toFixed(1) + ' h/día) no alcanza. Sube las horas por día o reduce las horas estimadas.</div>';
+  }else{
+    note.innerHTML = '<div class="ok-note">✅ Con ' + state.hoursPerDay + ' h/día disponibles te alcanza: necesitas ' + totalPerDay.toFixed(1) + ' h/día en total.</div>';
+  }
+
+  const ordered = [...state.subjects].sort((a,b)=> a.deadline.localeCompare(b.deadline));
+  const list = document.getElementById('subjectList');
+  list.innerHTML = '';
+  ordered.forEach((s, i)=>{
+    const d = daysLeft(s.deadline);
+    const rec = (+s.estHours||0) / Math.max(d, 1);
+    const feasible = rec <= state.hoursPerDay;
+    let badge, badgeCls;
+    if(s.done){ badge = '✅ Completada'; badgeCls = 'badge-green'; }
+    else if(d < 0){ badge = '🔴 Vencida'; badgeCls = 'badge-red'; }
+    else if(d === 0){ badge = '🔴 ¡Vence hoy!'; badgeCls = 'badge-red'; }
+    else if(d <= 21){ badge = '🟠 ' + d + ' días restantes'; badgeCls = 'badge-amber'; }
+    else { badge = '🟢 ' + d + ' días restantes'; badgeCls = 'badge-green'; }
+    const div = document.createElement('div');
+    div.className = 'subject' + (s.done ? ' done' : '');
+    div.innerHTML =
+      '<div class="s-top"><div><span class="s-rank">#' + (i+1) + '</span>' +
+      '<span class="s-name">' + esc(s.name) + '</span>' +
+      '<div class="s-meta">Fecha límite: <b>' + fmt(s.deadline) + '</b></div>' +
+      '<span class="badge ' + badgeCls + '">' + badge + '</span></div></div>' +
+      '<div class="s-controls">' +
+        '<div><label>Fecha límite</label><input type="date" value="' + s.deadline + '" data-field="deadline" data-id="' + s.id + '"></div>' +
+        '<div><label>Horas estimadas</label><input type="number" min="1" step="1" value="' + s.estHours + '" data-field="estHours" data-id="' + s.id + '"></div>' +
+        '<div><label>Recomendado por día</label><input value="' + rec.toFixed(1) + ' h/día' + (feasible ? '' : ' ⚠️') + '" readonly></div>' +
+      '</div>' +
+      (s.done ? '' : (feasible ? '' : '<div class="warn">⚠️ No alcanza con ' + state.hoursPerDay + ' h/día: necesita ' + rec.toFixed(1) + ' h/día. Empieza antes o sube tus horas por día.</div>')) +
+      '<div class="s-actions">' +
+        '<button class="btn-ghost" data-action="toggle" data-id="' + s.id + '">' + (s.done ? '↩️ Marcar pendiente' : '✅ Marcar completada') + '</button>' +
+        '<button class="btn-danger" data-action="delete-subject" data-id="' + s.id + '">Eliminar</button>' +
+      '</div>';
+    list.appendChild(div);
+  });
+
+  const items = [];
+  state.subjects.forEach(s=> items.push({date:s.deadline, what:s.name, kind:'Entrega', done:s.done}));
+  state.events.forEach(e=> items.push({date:e.date, what:e.name, kind:'Evento', done:false, id:e.id}));
+  items.sort((a,b)=> a.date.localeCompare(b.date));
+  const tl = document.getElementById('timeline');
+  tl.innerHTML = '';
+  const upcoming = items.filter(it => daysLeft(it.date) >= 0);
+  if(!upcoming.length){ tl.innerHTML = '<li>No hay eventos ni entregas por delante.</li>'; }
+  upcoming.forEach(it=>{
+    const d = daysLeft(it.date);
+    const li = document.createElement('li');
+    li.innerHTML = '<span class="t-date">' + fmt(it.date) + '</span>' +
+      '<span class="t-what">' + (it.done ? '✅ ' : '') + esc(it.what) +
+      ' <small>' + it.kind + ' · ' + (d === 0 ? 'hoy' : d === 1 ? 'mañana' : 'en ' + d + ' días') + '</small>' +
+      (d <= 21 && !it.done ? ' <span class="t-soon">¡Pronto!</span>' : '') +
+      (it.kind === 'Evento' ? ' <button class="btn-danger" data-action="delete-event" data-id="' + it.id + '">Eliminar</button>' : '') +
+      '</span>';
+    tl.appendChild(li);
+  });
+}
+
+document.getElementById('cfgCourse').addEventListener('change', e=>{ state.course = e.target.value.trim() || state.course; save(); render(); });
+document.getElementById('cfgInstitution').addEventListener('change', e=>{ state.institution = e.target.value.trim() || state.institution; save(); render(); });
+document.getElementById('cfgStart').addEventListener('change', e=>{ state.start = e.target.value; save(); render(); });
+document.getElementById('cfgEnd').addEventListener('change', e=>{ state.end = e.target.value; save(); render(); });
+document.getElementById('cfgHours').addEventListener('change', e=>{ state.hoursPerDay = Math.max(0.5, +e.target.value || 2); save(); render(); });
+
+document.getElementById('subjectList').addEventListener('change', e=>{
+  const id = e.target.dataset.id, field = e.target.dataset.field;
+  if(!id || !field) return;
+  const s = state.subjects.find(x=>x.id===id);
+  if(!s) return;
+  if(field === 'deadline' && e.target.value) s.deadline = e.target.value;
+  if(field === 'estHours') s.estHours = Math.max(1, +e.target.value || 1);
+  save(); render();
+});
+document.getElementById('subjectList').addEventListener('click', e=>{
+  const btn = e.target.closest('button[data-action]');
+  if(!btn) return;
+  const id = btn.dataset.id, action = btn.dataset.action;
+  if(action === 'toggle'){
+    const s = state.subjects.find(x=>x.id===id);
+    if(s){ s.done = !s.done; save(); render(); }
+  }
+  if(action === 'delete-subject'){
+    if(confirm('¿Eliminar esta materia?')){
+      state.subjects = state.subjects.filter(x=>x.id!==id);
+      save(); render();
+    }
+  }
+});
+document.getElementById('timeline').addEventListener('click', e=>{
+  const btn = e.target.closest('button[data-action="delete-event"]');
+  if(!btn) return;
+  if(confirm('¿Eliminar este evento?')){
+    state.events = state.events.filter(x=>x.id!==btn.dataset.id);
+    save(); render();
+  }
+});
+document.getElementById('addSubjectForm').addEventListener('submit', e=>{
+  e.preventDefault();
+  const name = document.getElementById('nsName').value.trim();
+  const deadline = document.getElementById('nsDeadline').value;
+  const hours = Math.max(1, +document.getElementById('nsHours').value || 8);
+  if(!name || !deadline) return;
+  state.subjects.push({id:uid('s'), name, deadline, estHours:hours, done:false});
+  save(); render();
+  e.target.reset();
+  document.getElementById('nsHours').value = 8;
+});
+document.getElementById('addEventForm').addEventListener('submit', e=>{
+  e.preventDefault();
+  const name = document.getElementById('neName').value.trim();
+  const date = document.getElementById('neDate').value;
+  if(!name || !date) return;
+  state.events.push({id:uid('e'), name, date});
+  save(); render();
+  e.target.reset();
+});
+document.getElementById('resetBtn').addEventListener('click', ()=>{
+  if(confirm('¿Volver a los datos iniciales del semestre?')){
+    state = defaultState();
+    save(); render();
+  }
+});
+
+render();
+</script>
+</body>
+</html>
