@@ -20,6 +20,8 @@
   main{max-width:920px;margin:0 auto;padding:20px 16px 60px}
   section{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-top:16px}
   h2{margin:0 0 4px;font-size:19px;color:var(--green)}
+  h3.disc{margin:18px 0 4px;font-size:16px;color:var(--green);border-bottom:2px solid var(--gold);padding-bottom:4px}
+  h3.disc:first-of-type{margin-top:6px}
   .sub{color:var(--muted);font-size:14px;margin:0 0 14px}
   .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
   label{font-size:13px;color:var(--muted);display:block;margin-bottom:4px}
@@ -37,6 +39,7 @@
   .stat span{font-size:13px;color:var(--muted)}
   .warn{background:var(--red-bg);color:var(--red);border:1px solid #f5c6c2;border-radius:10px;padding:10px 12px;font-size:14px;margin-top:10px}
   .ok-note{background:#e9f5ee;color:#146b4d;border:1px solid #bfe3cd;border-radius:10px;padding:10px 12px;font-size:14px;margin-top:10px}
+  .alert-enquete{background:var(--amber-bg);color:#6b5600;border:1px solid #e8d27a;border-radius:10px;padding:10px 12px;font-size:14px;margin-top:10px}
   .subject{border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:10px}
   .subject.done{opacity:.6}
   .subject.done .s-name{text-decoration:line-through}
@@ -57,7 +60,7 @@
   .t-what{font-size:15px}
   .t-what small{display:block;color:var(--muted);font-size:13px}
   .t-soon{color:var(--red);font-weight:700;font-size:13px}
-  form.add{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:10px;align-items:end}
+  form.add{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:10px;align-items:end}
   @media (max-width:640px){form.add{grid-template-columns:1fr 1fr}}
   footer{color:var(--muted);font-size:13px;text-align:center;margin-top:24px}
   .hint{font-size:13px;color:var(--muted)}
@@ -87,26 +90,34 @@
   <section>
     <h2>Resumen</h2>
     <div class="stats">
-      <div class="stat"><b id="stPending">—</b><span>materias pendientes</span></div>
+      <div class="stat"><b id="stPending">—</b><span>entregas pendientes</span></div>
       <div class="stat"><b id="stDays">—</b><span>días restantes del semestre</span></div>
       <div class="stat"><b id="stHours">—</b><span>horas estimadas pendientes</span></div>
       <div class="stat"><b id="stPerDay">—</b><span>h/día recomendadas (total)</span></div>
     </div>
+    <div class="alert-enquete">⚠️ <b>Enquete pendente nas 4 disciplinas:</b> a Prova Curricular só fica disponível após completar a enquete. Complétala bem antes de 29/03/2027.</div>
     <div id="summaryNote"></div>
   </section>
 
   <section>
-    <h2>Prioridad por fecha límite</h2>
-    <p class="sub">La más próxima primero. Horas/día recomendadas = horas estimadas ÷ días restantes.</p>
+    <h2>Materias por disciplina</h2>
+    <p class="sub">Organizado por disciplina, con la fecha límite de cada entrega. Horas/día recomendadas = horas estimadas ÷ días restantes.</p>
     <div id="subjectList"></div>
-    <h3 style="margin-top:18px;font-size:16px;color:var(--green)">Añadir materia / entrega</h3>
+    <h3 style="margin-top:18px;font-size:16px;color:var(--green)">Añadir entrega</h3>
     <form class="add" id="addSubjectForm">
+      <div><label>Disciplina</label><input id="nsDisc" list="discList" placeholder="Ej.: Fundamentos da Administração" required></div>
       <div><label>Nombre</label><input id="nsName" placeholder="Ej.: Entrega da APA" required></div>
       <div><label>Fecha límite</label><input id="nsDeadline" type="date" required></div>
-      <div><label>Horas estimadas</label><input id="nsHours" type="number" min="1" step="1" value="8" required></div>
+      <div><label>Horas estimadas</label><input id="nsHours" type="number" min="1" step="1" value="6" required></div>
       <button class="btn-primary" type="submit">Añadir</button>
     </form>
-    <p class="hint">Las horas estimadas son un punto de partida: ajústalas según tu criterio en cada materia.</p>
+    <datalist id="discList">
+      <option value="Formação Sociocultural e Sustentável"></option>
+      <option value="Fundamentos da Administração"></option>
+      <option value="Introdução ao Curso de Ciências Contábeis"></option>
+      <option value="Sustentabilidade Corporativa e ESG"></option>
+    </datalist>
+    <p class="hint">Las horas estimadas son un punto de partida: ajústalas según tu criterio en cada entrega.</p>
   </section>
 
   <section>
@@ -114,24 +125,30 @@
     <p class="sub">Todo lo que viene, en orden de fecha.</p>
     <ul class="timeline" id="timeline"></ul>
     <h3 style="margin-top:18px;font-size:16px;color:var(--green)">Añadir evento</h3>
-    <form class="add" id="addEventForm">
+    <form class="add" id="addEventForm" style="grid-template-columns:2fr 1fr auto">
       <div><label>Nombre del evento</label><input id="neName" placeholder="Ej.: Mão na Massa" required></div>
       <div><label>Fecha</label><input id="neDate" type="date" required></div>
-      <div></div>
       <button class="btn-primary" type="submit">Añadir</button>
     </form>
   </section>
 
   <footer>
     Motor Académico · Hecho para Víctor Manuel Casado Silot<br>
+    Datos verificados en el Portal do Aluno Unifatecie el 08/12/2026.<br>
     <button class="btn-ghost" id="resetBtn" style="margin-top:10px">Restablecer datos iniciales</button>
   </footer>
 </main>
 
 <script>
-const KEY = 'motorAcademicoV1';
+const KEY = 'motorAcademicoV2';
 const MONTHS = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 const DAYS = ['dom','lun','mar','mié','jue','vie','sáb'];
+const DISCIPLINES = [
+  'Formação Sociocultural e Sustentável',
+  'Fundamentos da Administração',
+  'Introdução ao Curso de Ciências Contábeis',
+  'Sustentabilidade Corporativa e ESG'
+];
 
 function defaultState(){
   return {
@@ -141,20 +158,30 @@ function defaultState(){
     end:'2027-04-02',
     hoursPerDay:2,
     subjects:[
-      {id:'s1', name:'Atividade de Estudo 01', deadline:'2027-03-08', estHours:8, done:false},
-      {id:'s2', name:'Atividade de Estudo 02', deadline:'2027-03-15', estHours:8, done:false},
-      {id:'s3', name:'Entrega da APA', deadline:'2027-03-17', estHours:20, done:false},
-      {id:'s4', name:'Prova de 1ª Oportunidade', deadline:'2027-03-29', estHours:12, done:false},
-      {id:'s5', name:'Prova Substitutiva', deadline:'2027-04-02', estHours:12, done:false}
+      {id:'s1', discipline:'Formação Sociocultural e Sustentável', name:'Atividade de Estudo 01', deadline:'2027-03-08', estHours:4, done:false},
+      {id:'s2', discipline:'Formação Sociocultural e Sustentável', name:'Atividade de Estudo 02', deadline:'2027-03-15', estHours:4, done:false},
+      {id:'s3', discipline:'Formação Sociocultural e Sustentável', name:'Prova Curricular', deadline:'2027-03-29', estHours:6, done:false},
+      {id:'s4', discipline:'Formação Sociocultural e Sustentável', name:'Prova Substitutiva', deadline:'2027-04-02', estHours:6, done:false},
+      {id:'s5', discipline:'Fundamentos da Administração', name:'Atividade de Estudo 01', deadline:'2027-03-08', estHours:4, done:false},
+      {id:'s6', discipline:'Fundamentos da Administração', name:'Atividade de Estudo 02', deadline:'2027-03-15', estHours:4, done:false},
+      {id:'s7', discipline:'Fundamentos da Administração', name:'Entrega da APA', deadline:'2027-03-17', estHours:20, done:false},
+      {id:'s8', discipline:'Fundamentos da Administração', name:'Prova Curricular', deadline:'2027-03-29', estHours:6, done:false},
+      {id:'s9', discipline:'Fundamentos da Administração', name:'Prova Substitutiva', deadline:'2027-04-02', estHours:6, done:false},
+      {id:'s10', discipline:'Introdução ao Curso de Ciências Contábeis', name:'Prova Curricular', deadline:'2027-03-29', estHours:6, done:false},
+      {id:'s11', discipline:'Introdução ao Curso de Ciências Contábeis', name:'Prova Substitutiva', deadline:'2027-04-02', estHours:6, done:false},
+      {id:'s12', discipline:'Sustentabilidade Corporativa e ESG', name:'Prova Curricular', deadline:'2027-03-29', estHours:6, done:false},
+      {id:'s13', discipline:'Sustentabilidade Corporativa e ESG', name:'Prova Substitutiva', deadline:'2027-04-02', estHours:6, done:false}
     ],
     events:[
       {id:'e1', name:'Tira do Papel', date:'2026-12-29'},
       {id:'e2', name:'Mão na Massa', date:'2027-01-12'},
-      {id:'e3', name:'Tira do Papel', date:'2027-01-26'},
-      {id:'e4', name:'Mão na Massa', date:'2027-02-16'},
-      {id:'e5', name:'Tira do Papel', date:'2027-03-02'},
-      {id:'e6', name:'Mão na Massa', date:'2027-03-16'},
-      {id:'e7', name:'Tira do Papel', date:'2027-03-30'}
+      {id:'e3', name:'Mensalidade Unifatecie — R$ 66,00', date:'2027-01-12'},
+      {id:'e4', name:'Tira do Papel', date:'2027-01-26'},
+      {id:'e5', name:'Mão na Massa', date:'2027-02-16'},
+      {id:'e6', name:'Tira do Papel', date:'2027-03-02'},
+      {id:'e7', name:'Mão na Massa', date:'2027-03-16'},
+      {id:'e8', name:'Tira do Papel', date:'2027-03-30'},
+      {id:'e9', name:'Solicitar Prova Substitutiva (até 01/04, taxa R$ 10,00)', date:'2027-03-30'}
     ]
   };
 }
@@ -216,41 +243,54 @@ function render(){
     note.innerHTML = '<div class="ok-note">✅ Con ' + state.hoursPerDay + ' h/día disponibles te alcanza: necesitas ' + totalPerDay.toFixed(1) + ' h/día en total.</div>';
   }
 
-  const ordered = [...state.subjects].sort((a,b)=> a.deadline.localeCompare(b.deadline));
   const list = document.getElementById('subjectList');
   list.innerHTML = '';
-  ordered.forEach((s, i)=>{
-    const d = daysLeft(s.deadline);
-    const rec = (+s.estHours||0) / Math.max(d, 1);
-    const feasible = rec <= state.hoursPerDay;
-    let badge, badgeCls;
-    if(s.done){ badge = '✅ Completada'; badgeCls = 'badge-green'; }
-    else if(d < 0){ badge = '🔴 Vencida'; badgeCls = 'badge-red'; }
-    else if(d === 0){ badge = '🔴 ¡Vence hoy!'; badgeCls = 'badge-red'; }
-    else if(d <= 21){ badge = '🟠 ' + d + ' días restantes'; badgeCls = 'badge-amber'; }
-    else { badge = '🟢 ' + d + ' días restantes'; badgeCls = 'badge-green'; }
-    const div = document.createElement('div');
-    div.className = 'subject' + (s.done ? ' done' : '');
-    div.innerHTML =
-      '<div class="s-top"><div><span class="s-rank">#' + (i+1) + '</span>' +
-      '<span class="s-name">' + esc(s.name) + '</span>' +
-      '<div class="s-meta">Fecha límite: <b>' + fmt(s.deadline) + '</b></div>' +
-      '<span class="badge ' + badgeCls + '">' + badge + '</span></div></div>' +
-      '<div class="s-controls">' +
-        '<div><label>Fecha límite</label><input type="date" value="' + s.deadline + '" data-field="deadline" data-id="' + s.id + '"></div>' +
-        '<div><label>Horas estimadas</label><input type="number" min="1" step="1" value="' + s.estHours + '" data-field="estHours" data-id="' + s.id + '"></div>' +
-        '<div><label>Recomendado por día</label><input value="' + rec.toFixed(1) + ' h/día' + (feasible ? '' : ' ⚠️') + '" readonly></div>' +
-      '</div>' +
-      (s.done ? '' : (feasible ? '' : '<div class="warn">⚠️ No alcanza con ' + state.hoursPerDay + ' h/día: necesita ' + rec.toFixed(1) + ' h/día. Empieza antes o sube tus horas por día.</div>')) +
-      '<div class="s-actions">' +
-        '<button class="btn-ghost" data-action="toggle" data-id="' + s.id + '">' + (s.done ? '↩️ Marcar pendiente' : '✅ Marcar completada') + '</button>' +
-        '<button class="btn-danger" data-action="delete-subject" data-id="' + s.id + '">Eliminar</button>' +
-      '</div>';
-    list.appendChild(div);
+  const discs = [...DISCIPLINES];
+  state.subjects.forEach(s=>{
+    const d = s.discipline || 'Geral';
+    if(!discs.includes(d)) discs.push(d);
+  });
+  discs.forEach(disc=>{
+    const items = state.subjects.filter(s => (s.discipline || 'Geral') === disc)
+      .sort((a,b)=> a.deadline.localeCompare(b.deadline));
+    if(!items.length) return;
+    const h = document.createElement('h3');
+    h.className = 'disc';
+    h.textContent = disc;
+    list.appendChild(h);
+    items.forEach((s)=>{
+      const d = daysLeft(s.deadline);
+      const rec = (+s.estHours||0) / Math.max(d, 1);
+      const feasible = rec <= state.hoursPerDay;
+      let badge, badgeCls;
+      if(s.done){ badge = '✅ Completada'; badgeCls = 'badge-green'; }
+      else if(d < 0){ badge = '🔴 Vencida'; badgeCls = 'badge-red'; }
+      else if(d === 0){ badge = '🔴 ¡Vence hoy!'; badgeCls = 'badge-red'; }
+      else if(d <= 21){ badge = '🟠 ' + d + ' días restantes'; badgeCls = 'badge-amber'; }
+      else { badge = '🟢 ' + d + ' días restantes'; badgeCls = 'badge-green'; }
+      const div = document.createElement('div');
+      div.className = 'subject' + (s.done ? ' done' : '');
+      div.innerHTML =
+        '<div class="s-top"><div>' +
+        '<span class="s-name">' + esc(s.name) + '</span>' +
+        '<div class="s-meta">Fecha límite: <b>' + fmt(s.deadline) + '</b></div>' +
+        '<span class="badge ' + badgeCls + '">' + badge + '</span></div></div>' +
+        '<div class="s-controls">' +
+          '<div><label>Fecha límite</label><input type="date" value="' + s.deadline + '" data-field="deadline" data-id="' + s.id + '"></div>' +
+          '<div><label>Horas estimadas</label><input type="number" min="1" step="1" value="' + s.estHours + '" data-field="estHours" data-id="' + s.id + '"></div>' +
+          '<div><label>Recomendado por día</label><input value="' + rec.toFixed(1) + ' h/día' + (feasible ? '' : ' ⚠️') + '" readonly></div>' +
+        '</div>' +
+        (s.done ? '' : (feasible ? '' : '<div class="warn">⚠️ No alcanza con ' + state.hoursPerDay + ' h/día: necesita ' + rec.toFixed(1) + ' h/día. Empieza antes o sube tus horas por día.</div>')) +
+        '<div class="s-actions">' +
+          '<button class="btn-ghost" data-action="toggle" data-id="' + s.id + '">' + (s.done ? '↩️ Marcar pendiente' : '✅ Marcar completada') + '</button>' +
+          '<button class="btn-danger" data-action="delete-subject" data-id="' + s.id + '">Eliminar</button>' +
+        '</div>';
+      list.appendChild(div);
+    });
   });
 
   const items = [];
-  state.subjects.forEach(s=> items.push({date:s.deadline, what:s.name, kind:'Entrega', done:s.done}));
+  state.subjects.forEach(s=> items.push({date:s.deadline, what:s.name + ' — ' + (s.discipline || ''), kind:'Entrega', done:s.done}));
   state.events.forEach(e=> items.push({date:e.date, what:e.name, kind:'Evento', done:false, id:e.id}));
   items.sort((a,b)=> a.date.localeCompare(b.date));
   const tl = document.getElementById('timeline');
@@ -294,7 +334,7 @@ document.getElementById('subjectList').addEventListener('click', e=>{
     if(s){ s.done = !s.done; save(); render(); }
   }
   if(action === 'delete-subject'){
-    if(confirm('¿Eliminar esta materia?')){
+    if(confirm('¿Eliminar esta entrega?')){
       state.subjects = state.subjects.filter(x=>x.id!==id);
       save(); render();
     }
@@ -310,14 +350,15 @@ document.getElementById('timeline').addEventListener('click', e=>{
 });
 document.getElementById('addSubjectForm').addEventListener('submit', e=>{
   e.preventDefault();
+  const disc = document.getElementById('nsDisc').value.trim();
   const name = document.getElementById('nsName').value.trim();
   const deadline = document.getElementById('nsDeadline').value;
-  const hours = Math.max(1, +document.getElementById('nsHours').value || 8);
-  if(!name || !deadline) return;
-  state.subjects.push({id:uid('s'), name, deadline, estHours:hours, done:false});
+  const hours = Math.max(1, +document.getElementById('nsHours').value || 6);
+  if(!disc || !name || !deadline) return;
+  state.subjects.push({id:uid('s'), discipline:disc, name, deadline, estHours:hours, done:false});
   save(); render();
   e.target.reset();
-  document.getElementById('nsHours').value = 8;
+  document.getElementById('nsHours').value = 6;
 });
 document.getElementById('addEventForm').addEventListener('submit', e=>{
   e.preventDefault();
